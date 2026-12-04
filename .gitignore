@@ -1,2 +1,9 @@
 
 Aria2GUI.xcodeproj/project.xcworkspace/xcuserdata/Nick.xcuserdatad/UserInterfaceState.xcuserstate
+
+/build/
+DerivedData/
+xcuserdata/
+
+# 开发期间的一次性对比截图
+/screenshots/

@@ -20,11 +20,11 @@
   # latest commit c23ae2456ec95778651411e5b148b836307f6d8d
   ignore commit 429ca8c1344b441cd24436d981dac2152b642fe2 #
 -->
-<html lang="zh-Hans" manifest="offline.appcache">
+<html lang="zh-Hans">
   <head>
     <meta charset="utf-8" />
     <title>Aria2GUI</title>
-    <meta name="viewport" content="initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, width=device-width">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="Binux" />
     <meta name="chinesizing" content="aa65535" />
     <link href="favicon.ico" rel="shortcut icon" type="image/ico" />
@@ -32,100 +32,91 @@
     <meta name="keywords" content="aria2,aria2c,aria2 rpc,aria2 web ui,aria2 web gui,aria2 web界面,yaaw汉化" />
     <meta name="description" content="Yet Another Aria2 Web Frontend" />
 
-    <link href="css/bootstrap.min.css" rel="stylesheet" />
-    <link href="css/bootstrap-responsive.min.css" rel="stylesheet" />
+    <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet" />
+    <link href="vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
     <link href="css/main.css" rel="stylesheet" />
-    <!--[if lt IE 9]>
-      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
   </head>
   <body>
-    <div class="container">
-      <header class="main-head page-header">
-        <h1>Aria2管理</h1>
-        <span id="offline-cached"></span>
-        <div id="global-info" class="pull-right">
-          <div id="global-version"></div>
+    <div class="app-shell">
+      <header class="app-header">
+        <h1 class="app-title">
+          <span class="app-title-icon"><i class="bi bi-cloud-arrow-down-fill"></i></span>
+          Aria2GUI
+          <span class="app-subtitle">下载管理</span>
+        </h1>
+        <div id="global-info" class="global-stats">
           <div id="global-speed"></div>
+          <div id="global-version" class="global-version"></div>
         </div>
       </header>
 
-      <div class="clearfix hide" id="main-control">
-        <div id="main-alert" class="hide">
-          <div id="main-alert-inline" class="alert">
-            <a href="javascript:;" id="btnClearAlert" class="close">×</a>
-            <span class="alert-msg">加载中</span>
-          </div>
-        </div>
-
-        <div class="pull-left">
-          <div class="btn-group" id="select-btn">
-            <button id="select-all-btn" class="btn" title="全选">
-              <i class="select-box"></i>
-            </button>
-            <a class="btn dropdown-toggle" data-toggle="dropdown" href="javascript:;">
-              <span class="caret"></span>
-            </a>
-            <ul class="dropdown-menu">
-              <li><a href="javascript:;" id="btnSeleceActive">选中下载中的任务</a></li>
-              <li><a href="javascript:;" id="btnSelectWaiting">选中等待中的任务</a></li>
-              <li><a href="javascript:;" id="btnSelectPaused">选中已暂停的任务</a></li>
-              <li><a href="javascript:;" id="btnSelectStoped">选中已停止的任务</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="pull-left" id="not-selected-grp">
-          <div class="pull-left btn-group">
-            <a class="btn" id="add-task-btn" data-toggle="modal" href="#add-task-modal" title="添加任务">
-              <i class="icon-plus"></i> 添加
-            </a>
-          </div>
-          <div class="pull-left btn-group" id="do-all-btn">
-            <a href="javascript:;" id="btnStartAll" class="btn" id="unpause-all" title="开始所有任务">
-              <i class="icon-forward"></i>
-            </a>
-            <a href="javascript:;" id="btnPauseAll" class="btn" id="pause-all" title="暂停所有任务">
-              <i class="icon-stop"></i>
-            </a>
-            <a href="javascript:;" id="btnRemoveFinished" class="btn" id="pure-all" title="删除已经完成或出错的任务">
-              <i class="icon-trash"></i>
-            </a>
-          </div>
-        </div>
-
-        <div class="pull-left hide" id="selected-grp">
-          <div class="btn-group">
-            <a href="javascript:;" id="btnUnPause" class="btn" title="开始">
-              <i class="icon-play"></i>
-            </a>
-            <a href="javascript:;" id="btnPause" class="btn" title="暂停">
-              <i class="icon-pause"></i>
-            </a>
-            <a href="javascript:;" id="btnRemove" class="btn" title="删除">
-              <i class="icon-remove"></i>
-            </a>
-          </div>
-          <!--<button class="btn pull-left" id="info-btn" title="Task Info">-->
-            <!--<i class="icon-info-sign"></i> Info-->
-          <!--</button>-->
-        </div>
-
-        <div class="pull-right" id="other-grp">
-          <div class="btn-group">
-            <a href="javascript:;" class="btn" id="refresh-btn" title="刷新">
-              <i class="icon-refresh"></i> 刷新
-            </a>
-            <a class="btn" id="setting-btn" data-toggle="modal" href="#setting-modal" title="设置">
-              <i class="icon-wrench"></i>
-            </a>
-          </div>
+      <div id="main-alert" class="hide">
+        <div id="main-alert-inline" class="alert">
+          <a href="javascript:;" id="btnClearAlert" class="close">×</a>
+          <span class="alert-msg">加载中</span>
         </div>
       </div>
 
-      <section id="active-tasks">
+      <div class="toolbar hide" id="main-control">
+        <div class="btn-group" id="select-btn">
+            <button type="button" id="select-all-btn" class="btn" title="全选">
+              <i class="bi select-box"></i>
+            </button>
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-label="按状态选择"></button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="javascript:;" id="btnSeleceActive">选中下载中的任务</a></li>
+              <li><a class="dropdown-item" href="javascript:;" id="btnSelectWaiting">选中等待中的任务</a></li>
+              <li><a class="dropdown-item" href="javascript:;" id="btnSelectPaused">选中已暂停的任务</a></li>
+              <li><a class="dropdown-item" href="javascript:;" id="btnSelectStoped">选中已停止的任务</a></li>
+            </ul>
+        </div>
+
+        <div class="btn-group" id="not-selected-grp">
+            <a class="btn btn-primary" id="add-task-btn" data-bs-toggle="modal" data-bs-target="#add-task-modal" href="#add-task-modal" title="添加任务">
+              <i class="bi bi-plus-lg"></i> 添加任务
+            </a>
+        </div>
+
+        <div class="btn-group" id="do-all-btn">
+            <a href="javascript:;" id="btnStartAll" class="btn" title="开始所有任务">
+              <i class="bi bi-play-fill"></i>
+            </a>
+            <a href="javascript:;" id="btnPauseAll" class="btn" title="暂停所有任务">
+              <i class="bi bi-pause-fill"></i>
+            </a>
+            <a href="javascript:;" id="btnRemoveFinished" class="btn" title="删除已经完成或出错的任务">
+              <i class="bi bi-trash"></i>
+            </a>
+        </div>
+
+        <div class="btn-group hide" id="selected-grp">
+            <a href="javascript:;" id="btnUnPause" class="btn" title="开始">
+              <i class="bi bi-play-fill"></i>
+            </a>
+            <a href="javascript:;" id="btnPause" class="btn" title="暂停">
+              <i class="bi bi-pause-fill"></i>
+            </a>
+            <a href="javascript:;" id="btnRemove" class="btn" title="删除">
+              <i class="bi bi-x-lg"></i>
+            </a>
+        </div>
+
+        <span class="toolbar-spacer"></span>
+
+        <div class="btn-group" id="other-grp">
+            <a href="javascript:;" class="btn" id="refresh-btn" title="刷新">
+              <i class="bi bi-arrow-clockwise"></i> 刷新
+            </a>
+            <a href="#setting-modal" class="btn" id="setting-btn" data-bs-toggle="modal" data-bs-target="#setting-modal" title="设置">
+              <i class="bi bi-gear"></i>
+            </a>
+        </div>
+      </div>
+
+      <section id="active-tasks" class="task-section">
       <div class="section-header">
-        <i class="icon-chevron-down"></i><b>下载中的任务</b>
+        <i class="bi bi-chevron-down"></i><b>下载中的任务</b>
+        <span class="section-count" id="active-task-count" style="display:none"></span>
       </div>
       <ul class="tasks-table" id="active-tasks-table">
         <li>
@@ -136,9 +127,10 @@
       </ul>
       </section>
 
-      <section id="other-tasks">
+      <section id="other-tasks" class="task-section">
       <div class="section-header">
-        <i class="icon-chevron-down"></i><b>其他任务</b>
+        <i class="bi bi-chevron-down"></i><b>其他任务</b>
+        <span class="section-count" id="other-task-count" style="display:none"></span>
       </div>
       <ul id="waiting-tasks-table" class="tasks-table">
         <li>
@@ -152,47 +144,50 @@
     </div>
 
     <ul id="task-contextmenu" class="dropdown-menu">
-      <li class="task-restart"><a href="javascript:;" id="menuRestart">重新开始</a></li>
-      <li class="task-start"><a href="javascript:;" id="menuStart">开始</a></li>
-      <li class="task-pause"><a href="javascript:;" id="menuPause">暂停</a></li>
-      <li><a href="javascript:;" id="menuRemove">删除</a></li>
-      <li class="task-move divider"></li>
-      <li class="task-move"><a href="javascript:;" id="menuMoveTop">移动到最上面</a></li>
-      <li class="task-move"><a href="javascript:;" id="menuMoveUp">上移</a></li>
-      <li class="task-move"><a href="javascript:;" id="menuMoveDown">下移</a></li>
-      <li class="task-move"><a href="javascript:;" id="menuMoveEnd">移动到最下面</a></li>
+      <li class="task-restart"><a class="dropdown-item" href="javascript:;" id="menuRestart">重新开始</a></li>
+      <li class="task-start"><a class="dropdown-item" href="javascript:;" id="menuStart">开始</a></li>
+      <li class="task-pause"><a class="dropdown-item" href="javascript:;" id="menuPause">暂停</a></li>
+      <li><a class="dropdown-item" href="javascript:;" id="menuRemove">删除</a></li>
+      <li class="task-move dropdown-divider"></li>
+      <li class="task-move"><a class="dropdown-item" href="javascript:;" id="menuMoveTop">移动到最上面</a></li>
+      <li class="task-move"><a class="dropdown-item" href="javascript:;" id="menuMoveUp">上移</a></li>
+      <li class="task-move"><a class="dropdown-item" href="javascript:;" id="menuMoveDown">下移</a></li>
+      <li class="task-move"><a class="dropdown-item" href="javascript:;" id="menuMoveEnd">移动到最下面</a></li>
     </ul>
 
-    <section class="modal hide fade" id="add-task-modal">
+    <section class="modal fade" id="add-task-modal" tabindex="-1" aria-labelledby="add-task-title">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg"><div class="modal-content">
     <div class="modal-header">
-      <button class="close" data-dismiss="modal">×</button>
-      <h3>添加任务</h3>
+      <button type="button" class="btn-close order-1" data-bs-dismiss="modal" aria-label="关闭"></button>
+      <h2 class="modal-title fs-5" id="add-task-title"><i class="bi bi-plus-circle"></i>添加任务</h2>
     </div>
     <div class="modal-body">
-      <div id="add-task-alert" class="alert alert-error hide">
+      <div id="add-task-alert" class="alert alert-danger hide">
         <a href="javascript:;" id="closeAlert" class="close">×</a>
         <strong>错误:</strong> <span class="alert-msg"></span>
       </div>
       <form id="add-task-uri">
-        <div class="input-append">
-          <input type="text" name="uri" id="uri-input" class="input-clear" placeholder="输入HTTP, FTP 或 Magnet 链接" />
-          <span><a id="torrent-up-btn" class="btn">上传种子<input type="file" id="torrent-up-input" /></a></span>
+        <div class="input-group">
+          <input type="text" name="uri" id="uri-input" class="form-control input-clear" placeholder="输入HTTP, FTP 或 Magnet 链接" />
+          <label id="torrent-up-btn" class="btn btn-outline-secondary">上传种子<input type="file" id="torrent-up-input" accept=".torrent,application/x-bittorrent" /></label>
         </div>
-        <textarea id="uri-textarea" rows=5 class="input-clear hide" placeholder="输入HTTP, FTP 或 Magnet 链接"></textarea>
+        <textarea id="uri-textarea" rows=5 class="form-control input-clear hide" placeholder="输入HTTP, FTP 或 Magnet 链接"></textarea>
       </form>
-      <div id="uri-more"><span class="or-and">&or;&or;&or;&or;&or;&or;</span><span class="or-and" style="display:none;">&and;&and;&and;&and;&and;&and;</span></div>
+      <div id="uri-more"><span class="or-and"><i class="bi bi-chevron-down"></i> 批量添加多个链接</span><span class="or-and" style="display:none;"><i class="bi bi-chevron-up"></i> 收起批量输入</span></div>
       <div id="add-task-option-wrap"></div>
     </div>
     <div class="modal-footer">
       <a href="javascript:;" id="add-task-submit" class="btn btn-primary">添加</a>
-      <a href="javascript:;" id="add-task-clear" class="btn" data-dismiss="modal">取消</a>
+      <a href="javascript:;" id="add-task-clear" class="btn btn-secondary" data-bs-dismiss="modal">取消</a>
     </div>
+    </div></div>
     </section>
 
-    <section class="modal hide fade" id="setting-modal">
+    <section class="modal fade" id="setting-modal" tabindex="-1" aria-labelledby="settings-title">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg"><div class="modal-content">
     <div class="modal-header">
-      <button class="close" data-dismiss="modal">×</button>
-      <h2>设置</h2>
+      <button type="button" class="btn-close order-1" data-bs-dismiss="modal" aria-label="关闭"></button>
+      <h2 class="modal-title fs-5" id="settings-title"><i class="bi bi-gear"></i>设置</h2>
     </div>
     <div class="modal-body">
       <form id="setting-form" class="form-horizontal">
@@ -200,8 +195,8 @@
           <div class="control-group rpc-path-group">
             <label class="control-label" for="rpc-path">JSON-RPC Path</label>
             <div class="controls">
-              <div class="input-append btn-group rpc-path-wrap">
-                <input type="text" class="input-xlarge" id="rpc-path"><a class="add-on btn dropdown-toggle" href="javascript:;" disabled><b class="caret"></b></a>
+              <div class="input-group btn-group rpc-path-wrap">
+                <input type="text" class="form-control" id="rpc-path"><button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-label="连接历史" disabled></button>
               </div>
             </div>
           </div>
@@ -247,43 +242,45 @@
         &nbsp;/&nbsp; 汉化 <a href="https://github.com/aa65535/yaaw-zh-hans" target="_blank">aa65535</a>
       </div>
       <a href="javascript:;" id="saveSettings" class="btn btn-success">保存</a>
-      <a href="javascript:;" class="btn" data-dismiss="modal">取消</a>
+      <a href="javascript:;" class="btn btn-secondary" data-bs-dismiss="modal">取消</a>
     </div>
+    </div></div>
     </section>
 
     <script id="global-speed-tpl" type="text/mustache-template">
-      <i class="icon-download"></i> <span>{{#_v.format_size}}{{downloadSpeed}}{{/_v.format_size}}</span>/s
-        /
-      <i class="icon-upload"></i>  <span>{{#_v.format_size}}{{uploadSpeed}}{{/_v.format_size}}</span>/s
+      <span class="global-stat down"><i class="bi bi-arrow-down"></i><span>{{#_v.format_size}}{{downloadSpeed}}{{/_v.format_size}}</span>/s</span>
+      <span class="global-stat up"><i class="bi bi-arrow-up"></i><span>{{#_v.format_size}}{{uploadSpeed}}{{/_v.format_size}}</span>/s</span>
     </script>
 
     <script id="active-task-tpl" type="text/mustache-template">
       {{#tasks}}
       <li class="task" id="task-gid-{{gid}}" data-status="{{status}}" data-gid="{{gid}}">
-        <div class="left-area">
+        <i class="bi select-box" title="选择"></i>
+        <div class="task-main">
           <div class="task-name">
-            <i class="select-box"></i>
             <span title="{{title}}">{{title}}</span>
           </div>
-          <div class="task-info">
-            <span class="task-status" title="{{#_v.status_text}}{{status}}{{/_v.status_text}}{{#_v.error_msg}}{{errorCode}}{{/_v.error_msg}}">
-              <i class="{{#_v.status_icon}}{{status}}{{/_v.status_icon}}"></i>
+          <div class="task-meta">
+            <span class="task-status {{status}}" title="{{#_v.status_text}}{{status}}{{/_v.status_text}}{{#_v.error_msg}}{{errorCode}}{{/_v.error_msg}}">
+              <i class="bi {{#_v.status_icon}}{{status}}{{/_v.status_icon}}"></i>{{#_v.status_text}}{{status}}{{/_v.status_text}}
             </span>
             <span>{{#_v.format_size}}{{completedLength}}{{/_v.format_size}} / {{#_v.format_size}}{{totalLength}}{{/_v.format_size}}</span>
-            {{#uploadLength}}<span>(已上传 {{#_v.format_size}}{{uploadLength}}{{/_v.format_size}})</span>{{/uploadLength}}
-            {{#eta}}<span>剩余时间: {{#_v.format_time}}{{eta}}{{/_v.format_time}}</span>{{/eta}}
+            {{#uploadLength}}<span>已上传 {{#_v.format_size}}{{uploadLength}}{{/_v.format_size}}</span>{{/uploadLength}}
+            {{#eta}}<span>剩余 {{#_v.format_time}}{{eta}}{{/_v.format_time}}</span>{{/eta}}
           </div>
         </div>
-        <div class="right-area">
-          <div class="progress">
-              <div class="bar" style="width:{{progress}}%;"> </div>
-              <div class="bar tex">{{progress}}%</div>
+        <div class="task-aside">
+          <div class="task-progress">
+            <div class="progress">
+              <div class="progress-bar" style="width:{{progress}}%;"> </div>
+            </div>
+            <span class="task-percent">{{progress}}%</span>
           </div>
-          <div class="progress-info">
-            {{#downloadSpeed}}<span class="download-speed"><i class="icon-download"></i> {{#_v.format_size}}{{downloadSpeed}}{{/_v.format_size}}/s</span>{{/downloadSpeed}}
-            {{#uploadSpeed}}<span class="upload-speed"><i class="icon-upload"></i> {{#_v.format_size}}{{uploadSpeed}}{{/_v.format_size}}/s</span>{{/uploadSpeed}}
-            {{#connections}}<span class="seeders"><i class="icon-signal" title="连接数"></i> {{connections}}</span>{{/connections}}
-            {{#numSeeders}}<span class="seeders"><i class="icon-magnet" title="做种数"></i> {{numSeeders}}</span>{{/numSeeders}}
+          <div class="task-speeds">
+            {{#downloadSpeed}}<span class="download-speed"><i class="bi bi-arrow-down"></i>{{#_v.format_size}}{{downloadSpeed}}{{/_v.format_size}}/s</span>{{/downloadSpeed}}
+            {{#uploadSpeed}}<span class="upload-speed"><i class="bi bi-arrow-up"></i>{{#_v.format_size}}{{uploadSpeed}}{{/_v.format_size}}/s</span>{{/uploadSpeed}}
+            {{#connections}}<span title="连接数"><i class="bi bi-diagram-3"></i>{{connections}}</span>{{/connections}}
+            {{#numSeeders}}<span title="做种数"><i class="bi bi-people"></i>{{numSeeders}}</span>{{/numSeeders}}
           </div>
         </div>
       </li>
@@ -291,6 +288,7 @@
       {{^tasks}}
       <li>
         <div class="empty-tasks">
+          <i class="bi bi-cloud-download"></i>
           <strong>没有正在下载的任务</strong>
         </div>
       </li>
@@ -300,25 +298,26 @@
     <script id="other-task-tpl" type="text/mustache-template">
       {{#tasks}}
       <li class="task" id="task-gid-{{gid}}" data-status="{{status}}" data-gid="{{gid}}" data-infohash="{{infoHash}}">
-        <div class="left-area">
+        <i class="bi select-box" title="选择"></i>
+        <div class="task-main">
           <div class="task-name">
-            <i class="select-box"></i>
             <span title="{{title}}">{{title}}</span>
           </div>
-        </div>
-        <div class="right-area">
-          <div class="task-info pull-left">
-            <span class="task-status" title="{{#_v.status_text}}{{status}}{{/_v.status_text}}{{#_v.error_msg}}{{errorCode}}{{/_v.error_msg}}"><i class="{{#_v.status_icon}}{{status}}{{/_v.status_icon}}"></i></span>
+          <div class="task-meta">
+            <span class="task-status {{status}}" title="{{#_v.status_text}}{{status}}{{/_v.status_text}}{{#_v.error_msg}}{{errorCode}}{{/_v.error_msg}}">
+              <i class="bi {{#_v.status_icon}}{{status}}{{/_v.status_icon}}"></i>{{#_v.status_text}}{{status}}{{/_v.status_text}}
+            </span>
             <span>{{#_v.format_size}}{{totalLength}}{{/_v.format_size}}</span>
-            {{#uploadLength}}<span>(up {{#_v.format_size}}{{uploadLength}}{{/_v.format_size}}){{/uploadLength}}
+            {{#uploadLength}}<span>已上传 {{#_v.format_size}}{{uploadLength}}{{/_v.format_size}}</span>{{/uploadLength}}
           </div>
-          <div class="pull-right">
+        </div>
+        <div class="task-aside">
+          <div class="task-progress">
             <div class="progress">
-              <div class="bar" style="width:{{progress}}%;"> </div>
-              <div class="bar tex">{{progress}}%</div>
+              <div class="progress-bar" style="width:{{progress}}%;"> </div>
             </div>
+            <span class="task-percent">{{progress}}%</span>
           </div>
-          <div class="clearfix"></div>
         </div>
       </li>
       {{/tasks}}
@@ -328,10 +327,10 @@
       <div class="info-box" data-gid="{{gid}}">
         <div class="tabbable tabs-left">
           <ul class="nav nav-tabs">
-            <li class="active"><a href="#ib-status" data-toggle="tab">状态</a></li>
-            <li><a href="#ib-files" data-toggle="tab">文件</a></li>
-            <li><a id="ib-options-a" href="#ib-options" data-toggle="tab">选项</a></li>
-            <li><a id="ib-peers-a" class="hide" style="display:none;" href="#ib-peers" data-toggle="tab">用户</a></li>
+            <li class="nav-item"><a class="nav-link active" href="#ib-status" data-bs-toggle="tab">状态</a></li>
+            <li class="nav-item"><a class="nav-link" href="#ib-files" data-bs-toggle="tab">文件</a></li>
+            <li><a class="nav-link" id="ib-options-a" href="#ib-options" data-bs-toggle="tab">选项</a></li>
+            <li><a id="ib-peers-a" class="nav-link hide" href="#ib-peers" data-bs-toggle="tab">用户</a></li>
           </ul>
           <div class="tab-content">
             <div class="tab-pane active" id="ib-status"> </div>
@@ -363,14 +362,14 @@
 
     <script id="file-tpl" type="text/mustache-template">
         <li>
-          <i class="select-box{{#selected}} icon-ok{{/selected}}" data-index="{{index}}"></i>
+          <i class="bi select-box{{#selected}} bi bi-check-lg{{/selected}}" data-index="{{index}}"></i>
           <span class="ib-file-title">{{relative_title}}</span>
           <span class="ib-file-size"> {{#_v.format_size}}{{completedLength}}{{/_v.format_size}} / {{#_v.format_size}}{{length}}{{/_v.format_size}}</span>
         </li>
     </script>
 
     <script id="ib-options-tpl" type="text/mustache-template">
-      <form id="ib-options-form" class="form-horizontal" onsubmit="false">
+      <form id="ib-options-form" class="form-horizontal" onsubmit="return false">
       <ul>
         <li><span>下载限速:</span><input name="max-download-limit" class="active-allowed" value="{{max-download-limit}}" /></li>
         <li><span>上传限速:</span><input name="max-upload-limit" class="active-allowed" value="{{max-upload-limit}}" /></li>
@@ -386,8 +385,8 @@
       <li>
         <span class="ip_port">{{ip}}:{{port}} - <span class="peerid">{{#_v.format_peerid}}{{peerId}}{{/_v.format_peerid}}</span></span>
         <b style="width:2.5em;display:inline-block;">{{#_v.bitfield_to_percent}}{{bitfield}}{{/_v.bitfield_to_percent}}%</b>
-        <i class="icon-download"></i><span style="width:6em;display:inline-block;">{{#_v.format_size}}{{downloadSpeed}}{{/_v.format_size}}/s</span>
-        <i class="icon-upload"></i><span style="width:6em;display:inline-block;">{{#_v.format_size}}{{uploadSpeed}}{{/_v.format_size}}/s</span>
+        <i class="bi bi-download"></i><span style="width:6em;display:inline-block;">{{#_v.format_size}}{{downloadSpeed}}{{/_v.format_size}}/s</span>
+        <i class="bi bi-upload"></i><span style="width:6em;display:inline-block;">{{#_v.format_size}}{{uploadSpeed}}{{/_v.format_size}}/s</span>
       </li>
       {{/.}}
     </script>
@@ -395,128 +394,263 @@
     <script id="other-task-empty" type="text/mustache-template">
       <li>
         <div class="empty-tasks">
+          <i class="bi bi-inbox"></i>
           <strong>没有任务</strong>
         </div>
       </li>
     </script>
 
     <script id="add-task-option-tpl" type="text/mustache-template">
-      <hr />
       <form id="add-task-option" class="form-horizontal" onsubmit="$('#add-task-uri').submit();return false">
         <input type="submit" style="position:fixed;top:0;visibility:hidden"/>
-        <div class="control-group">
-          <label class="control-label" for="ati-out">文件名</label>
-          <div class="controls">
-            <input id="ati-out" class="input-xlarge input-clear" name="out" />
+        <h3 class="form-section-title">下载选项</h3>
+        <div class="form-grid">
+          <div class="control-group">
+            <label class="control-label" for="ati-out">文件名</label>
+            <div class="controls">
+              <input id="ati-out" class="form-control input-clear" name="out" placeholder="留空使用原始文件名" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="ati-dir">保存位置</label>
+            <div class="controls">
+              <input id="ati-dir" class="form-control" name="dir" placeholder="留空使用默认目录" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="ati-split">分块数量</label>
+            <div class="controls">
+              <input id="ati-split" class="form-control input-save" name="split" value="{{split}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="ati-cps" title="同一服务器最大连接数">最大连接数</label>
+            <div class="controls">
+              <input id="ati-cps" class="form-control input-save" name="max-connection-per-server" value="{{max-connection-per-server}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="ati-sr">种子分享率</label>
+            <div class="controls">
+              <input id="ati-sr" class="form-control input-save" name="seed-ratio" value="{{seed-ratio}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="ati-st">做种时间</label>
+            <div class="controls">
+              <input id="ati-st" class="form-control input-save" name="seed-time" value="{{seed-time}}" />
+            </div>
           </div>
         </div>
-        <div class="control-group">
-          <label class="control-label" for="ati-dir">保存位置</label>
-          <div class="controls">
-            <input id="ati-dir" class="input-xlarge" name="dir" />
-          </div>
-        </div>
-        <div class="clearfix"></div>
-        <div class="control-group half">
-          <div class="controls">
-            <label class="checkbox">
-              <input type="checkbox" name="pause" class="input-save" {{#pause}}checked{{/pause}} />
-              添加后暂停任务
-            </label>
-          </div>
-        </div>
-<!--
-        <div class="control-group half">
-          <div class="controls">
-            <label class="checkbox" title="有规则的下载链接">
-              <input type="checkbox" name="parameterized-uri" class="input-save" {{#parameterized-uri}}checked{{/parameterized-uri}} />
-              参数化链接支持
-            </label>
-          </div>
-        </div>
--->
-        <div class="clearfix"></div>
-        <div class="control-group half">
-          <label class="control-label" for="ati-split">分块数量</label>
-          <div class="controls">
-            <input id="ati-split" class="input-small input-save" name="split" value="{{split}}" />
-          </div>
-        </div>
-        <div class="control-group half">
-          <label class="control-label" for="ati-cps" title="同一服务器最大连接数">最大连接数</label>
-          <div class="controls">
-            <input id="ati-cps" class="input-small input-save" name="max-connection-per-server" value="{{max-connection-per-server}}" />
-          </div>
-        </div>
-        <div class="control-group half">
-          <label class="control-label" for="ati-sr">种子分享率</label>
-          <div class="controls">
-            <input id="ati-sr" class="input-small input-save" name="seed-ratio" value="{{seed-ratio}}" />
-          </div>
-        </div>
-        <div class="control-group half">
-          <label class="control-label" for="ati-st">做种时间</label>
-          <div class="controls">
-            <input id="ati-st" class="input-small input-save" name="seed-time" value="{{seed-time}}" />
-          </div>
-        </div>
-        <div class="clearfix"></div>
+        <label class="form-check form-check-inline option-check">
+          <input type="checkbox" name="pause" class="form-check-input input-save" {{#pause}}checked{{/pause}} />
+          添加后暂停任务
+        </label>
         <div class="control-group">
           <label class="control-label" for="ati-header">请求头</label>
           <div class="controls">
-            <textarea id="ati-header" class="input-xlarge input-save" name="header" warp="off" placeholder="HTTP请求头, 作为验证需要, 一般不需要填写">{{header}}</textarea>
+            <textarea id="ati-header" class="form-control input-save" name="header" wrap="off" rows="2" placeholder="HTTP 请求头，一般不需要填写">{{header}}</textarea>
           </div>
         </div>
       </form>
     </script>
 
     <script id="aria2-global-setting-tpl" type="text/mustache-template">
-      <hr />
-      <form id="aria2-gs-form" class="form-horizontal" onsubmit="false">
-        <div class="control-group half">
-          <label class="control-label" for="gsi-dl">全局下载限速</label>
-          <div class="controls">
-            <input id="gsi-dl" name="max-overall-download-limit" class="input-small" value="{{max-overall-download-limit}}" />
+      <form id="aria2-gs-form" class="form-horizontal" onsubmit="return false">
+        <h3 class="form-section-title">下载与保存</h3>
+        <div class="form-grid">
+          <div class="control-group">
+            <label class="control-label" for="gsi-dir">默认下载目录</label>
+            <div class="controls">
+              <input id="gsi-dir" name="dir" class="form-control" value="{{dir}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-cd">最多同时任务数</label>
+            <div class="controls">
+              <input id="gsi-cd" name="max-concurrent-downloads" class="form-control" type="number" min="1" max="100" value="{{max-concurrent-downloads}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-fa">文件预分配</label>
+            <div class="controls">
+              <select id="gsi-fa" name="file-allocation" class="form-control">
+                <option value="none">none（不预分配）</option>
+                <option value="prealloc">prealloc（默认）</option>
+                <option value="trunc">trunc（截断）</option>
+                <option value="falloc">falloc（快速，推荐 APFS）</option>
+              </select>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-dc">磁盘缓存</label>
+            <div class="controls">
+              <input id="gsi-dc" name="disk-cache" class="form-control" value="{{#_v.format_size_0}}{{disk-cache}}{{/_v.format_size_0}}" />
+            </div>
           </div>
         </div>
-        <div class="control-group half">
-          <label class="control-label" for="gsi-ul">全局上传限速</label>
-          <div class="controls">
-            <input id="gsi-ul" name="max-overall-upload-limit" class="input-small" value="{{max-overall-upload-limit}}" />
-          </div>
+        <div class="form-switch-grid">
+          <label class="form-check form-check-inline option-check" title="断点续传，只下载文件缺少的部分">
+            <input type="checkbox" name="continue" class="form-check-input" />
+            断点续传
+          </label>
+          <label class="form-check form-check-inline option-check" title="下载完成后校验文件完整性与分片哈希">
+            <input type="checkbox" name="check-integrity" class="form-check-input" />
+            完整性校验
+          </label>
+          <label class="form-check form-check-inline option-check" title="目标文件已存在时自动重命名新文件">
+            <input type="checkbox" name="auto-file-renaming" class="form-check-input" />
+            同名自动重命名
+          </label>
+          <label class="form-check form-check-inline option-check" title="目标文件已存在时直接覆盖">
+            <input type="checkbox" name="allow-overwrite" class="form-check-input" />
+            允许覆盖
+          </label>
         </div>
-        <div class="control-group half">
-          <label class="control-label" for="gsi-cd">最多同时任务数</label>
-          <div class="controls">
-            <input id="gsi-cd" name="max-concurrent-downloads" class="input-small" value="{{max-concurrent-downloads}}" />
-          </div>
-        </div>
-        <div class="control-group half">
-          <label class="control-label" for="gsi-mss">最小分块大小</label>
-          <div class="controls">
-            <input id="gsi-mss" name="min-split-size" class="input-small" value="{{#_v.format_size_0}}{{min-split-size}}{{/_v.format_size_0}}" />
-          </div>
-        </div>
-        <div class="clearfix"></div>
 
-        <div class="control-group">
-          <label class="control-label" for="gsi-ua">客户端伪装</label>
-          <div class="controls">
-            <input id="gsi-ua" name="user-agent" class="input-xlarge" value="{{user-agent}}" />
+        <h3 class="form-section-title">连接</h3>
+        <div class="form-grid">
+          <div class="control-group">
+            <label class="control-label" for="gsi-split">单任务分块数</label>
+            <div class="controls">
+              <input id="gsi-split" name="split" class="form-control" type="number" min="1" max="16" value="{{split}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-cps">单服务器连接数</label>
+            <div class="controls">
+              <input id="gsi-cps" name="max-connection-per-server" class="form-control" type="number" min="1" max="16" value="{{max-connection-per-server}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-mss">最小分块大小</label>
+            <div class="controls">
+              <input id="gsi-mss" name="min-split-size" class="form-control" value="{{#_v.format_size_0}}{{min-split-size}}{{/_v.format_size_0}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-mt">最多重试次数</label>
+            <div class="controls">
+              <input id="gsi-mt" name="max-tries" class="form-control" type="number" min="0" value="{{max-tries}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-rw">重试间隔（秒）</label>
+            <div class="controls">
+              <input id="gsi-rw" name="retry-wait" class="form-control" type="number" min="0" value="{{retry-wait}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-to">读取超时（秒）</label>
+            <div class="controls">
+              <input id="gsi-to" name="timeout" class="form-control" type="number" min="1" value="{{timeout}}" />
+            </div>
           </div>
         </div>
-        <div class="control-group">
-          <label class="control-label" for="gsi-dir">默认下载目录</label>
-          <div class="controls">
-            <input id="gsi-dir" name="dir" class="input-xlarge" value="{{dir}}" disabled />
+
+        <h3 class="form-section-title">速度限制</h3>
+        <div class="form-grid">
+          <div class="control-group">
+            <label class="control-label" for="gsi-dl">整体下载限速</label>
+            <div class="controls">
+              <input id="gsi-dl" name="max-overall-download-limit" class="form-control" value="{{#_v.limit_value}}{{max-overall-download-limit}}{{/_v.limit_value}}" placeholder="0 表示不限，可写 5M" />
+            </div>
           </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-ul">整体上传限速</label>
+            <div class="controls">
+              <input id="gsi-ul" name="max-overall-upload-limit" class="form-control" value="{{#_v.limit_value}}{{max-overall-upload-limit}}{{/_v.limit_value}}" placeholder="0 表示不限，可写 1M" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-dlt">单任务下载限速</label>
+            <div class="controls">
+              <input id="gsi-dlt" name="max-download-limit" class="form-control" value="{{#_v.limit_value}}{{max-download-limit}}{{/_v.limit_value}}" placeholder="0 表示不限" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-ult">单任务上传限速</label>
+            <div class="controls">
+              <input id="gsi-ult" name="max-upload-limit" class="form-control" value="{{#_v.limit_value}}{{max-upload-limit}}{{/_v.limit_value}}" placeholder="0 表示不限" />
+            </div>
+          </div>
+        </div>
+
+        <h3 class="form-section-title">BitTorrent</h3>
+        <div class="form-grid">
+          <div class="control-group">
+            <label class="control-label" for="gsi-port">BT 监听端口</label>
+            <div class="controls">
+              <input id="gsi-port" name="listen-port" class="form-control" value="{{listen-port}}" placeholder="6881-6999" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-sr">做种分享率</label>
+            <div class="controls">
+              <input id="gsi-sr" name="seed-ratio" class="form-control" type="number" min="0" step="0.1" value="{{seed-ratio}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-st">做种时间（秒）</label>
+            <div class="controls">
+              <input id="gsi-st" name="seed-time" class="form-control" type="number" min="0" value="{{seed-time}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-bmp">单种子最大节点数</label>
+            <div class="controls">
+              <input id="gsi-bmp" name="bt-max-peers" class="form-control" type="number" min="0" value="{{bt-max-peers}}" />
+            </div>
+          </div>
+        </div>
+        <div class="form-switch-grid">
+          <label class="form-check form-check-inline option-check" title="启用 DHT 网络">
+            <input type="checkbox" name="enable-dht" class="form-check-input" />
+            启用 DHT
+          </label>
+          <label class="form-check form-check-inline option-check" title="本地节点发现，可在局域网内互相找到">
+            <input type="checkbox" name="bt-enable-lpd" class="form-check-input" />
+            本地节点发现
+          </label>
+          <label class="form-check form-check-inline option-check" title="通过磁力链接或种子自动开始下载">
+            <input type="checkbox" name="follow-torrent" class="form-check-input" />
+            跟随种子/磁力链接
+          </label>
+        </div>
+
+        <h3 class="form-section-title">网络与外观</h3>
+        <div class="form-grid">
+          <div class="control-group">
+            <label class="control-label" for="gsi-ua">客户端伪装</label>
+            <div class="controls">
+              <input id="gsi-ua" name="user-agent" class="form-control" value="{{user-agent}}" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="gsi-ll">日志级别</label>
+            <div class="controls">
+              <select id="gsi-ll" name="log-level" class="form-control">
+                <option value="debug">debug</option>
+                <option value="info">info</option>
+                <option value="notice">notice</option>
+                <option value="warn">warn</option>
+                <option value="error">error</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-switch-grid">
+          <label class="form-check form-check-inline option-check" title="禁用 IPv6，只用 IPv4 连接">
+            <input type="checkbox" name="disable-ipv6" class="form-check-input" />
+            禁用 IPv6
+          </label>
         </div>
       </form>
     </script>
 
-    <script src="js/jquery-1.7.2.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-    <script src="js/jquery.jsonrpc.min.js"></script>
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="js/jquery.jsonrpc.js"></script>
     <script src="js/jquery.Storage.min.js"></script>
     <script src="js/jquery.base64.min.js"></script>
     <script src="js/mustache.min.js"></script>

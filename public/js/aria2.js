@@ -37,15 +37,15 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 		// console.debug(result);
 		var error_msg = get_error(result);
 
-		$("#main-alert .alert").attr("class", "alert alert-error");
-		$("#main-alert .alert-msg").html("<strong>错误: </strong>"+error_msg);
+		$("#main-alert .alert").attr("class", "alert alert-danger");
+		$("#main-alert .alert-msg").text("错误: "+error_msg);
 		$("#main-alert").show();
 	}
 
 	function main_alert(_class, msg, timeout) {
 		var msg_id = (new Date()).getTime();
 		$("#main-alert .alert").attr("class", "alert "+_class);
-		$("#main-alert .alert-msg").html(msg);
+		$("#main-alert .alert-msg").text(msg);
 		$("#main-alert").data("msg_id", msg_id).show();
 		if (timeout) {
 			window.setTimeout(function() { 
@@ -58,7 +58,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 	}
 
 	function bind_event(dom) {
-		dom.find("[rel=tooltip]").tooltip({"placement": "bottom"});
+		dom.find("[rel=tooltip]").each(function () { bootstrap.Tooltip.getOrCreateInstance(this, {placement: "bottom"}); });
 	}
 
 	function get_title(result) {
@@ -66,7 +66,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 		var title = "Unknown";
 		if (result.bittorrent && result.bittorrent.info && result.bittorrent.info.name)
 			title = result.bittorrent.info.name;
-		else if (result.files[0].path.replace(
+		else if (result.files.length && result.files[0].path && result.files[0].path.replace(
 			new RegExp("^"+dir.replace(/\\/g, "/").replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')+"/?"), "").split("/").length) {
 			title = result.files[0].path.replace(new RegExp("^"+dir.replace(/\\/g, "/").replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')+"/?"), "").split("/");
 			if (result.bittorrent)
@@ -103,6 +103,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 			$("#aria2-gsetting").empty().append(YAAW.tpl.aria2_global_setting({}));
 
 			jsonrpc_interface = path || "http://localhost:6800/jsonrpc";
+			rpc_secret = null;
 			var auth_str = request_auth(jsonrpc_interface);
 			if (auth_str && auth_str.indexOf('token:') == 0) {
 				rpc_secret = auth_str;
@@ -142,7 +143,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 				};
 				jsonrpc_ws.onerror = function(event) {
 					// console.warn("error", event);
-					main_alert("alert-error", "WebSocket 连接错误. 你可能需要刷新此页面.");
+					main_alert("alert-danger", "WebSocket 连接错误. 你可能需要刷新此页面.");
 					ws_callback = {};
 				};
 				jsonrpc_ws.onopen = function() {
@@ -154,7 +155,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 					}
 				};
 			} else {
-				main_alert("alert-error", "JSON-RPC Path错误, 只支持HTTP和WS协议");
+				main_alert("alert-danger", "JSON-RPC Path错误, 只支持HTTP和WS协议");
 			};
 		},
 
@@ -247,7 +248,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 				function(result) {
 					// console.debug(result);
 					ARIA2.refresh();
-					$("#add-task-modal").modal('hide');
+					bootstrap.Modal.getOrCreateInstance(document.getElementById("add-task-modal")).hide();
 					YAAW.add_task.clean();
 				}, 
 				function(result) {
@@ -278,11 +279,11 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 
 					if (error.length == 0) {
 						ARIA2.refresh();
-						$("#add-task-modal").modal('hide');
+						bootstrap.Modal.getOrCreateInstance(document.getElementById("add-task-modal")).hide();
 						YAAW.add_task.clean();
 					} else {
-						var error_msg = error.join("<br />");
-						$("#add-task-alert .alert-msg").html(error_msg);
+						var error_msg = error.join("\n");
+						$("#add-task-alert .alert-msg").text(error_msg);
 						$("#add-task-alert").show();
 						// console.warn("添加任务错误: "+error_msg);
 					}
@@ -297,7 +298,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 				function(result) {
 					// console.debug(result);
 					ARIA2.refresh();
-					$("#add-task-modal").modal('hide');
+					bootstrap.Modal.getOrCreateInstance(document.getElementById("add-task-modal")).hide();
 					YAAW.add_task.clean();
 				}, 
 				function(result) {
@@ -318,7 +319,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 				function(result) {
 					// console.debug(result);
 					ARIA2.refresh();
-					$("#add-task-modal").modal('hide');
+					bootstrap.Modal.getOrCreateInstance(document.getElementById("add-task-modal")).hide();
 					YAAW.add_task.clean();
 				}, 
 				function(result) {
@@ -355,7 +356,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 					// console.debug(result);
 					if (select_lock) return;
 					if (!result.result) {
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 					}
 
 					var snapshot = new Array();
@@ -384,7 +385,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 				function(result) {
 					// console.debug(result);
 					if (!result.result) {
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 					}
 
 					var snapshot = new Array();
@@ -410,7 +411,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 					if (select_lock)
 						return;
 					if (!result.result) {
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 					}
 
 					result = ARIA2.status_fix(result.result);
@@ -435,7 +436,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 					// console.debug(result);
 					if (select_lock) return;
 					if (!result.result) {
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 					}
 
 					result = ARIA2.status_fix(result.result);
@@ -454,7 +455,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 							if (finished_tasks_list.indexOf(e.gid) != -1)
 								return;
 							if (ARIA2.finish_notification) {
-								YAAW.notification("Aria2 Web 控制台通知", e.title + " 已完成");
+								YAAW.notification("下载完成", e.title, e.gid);
 							}
 							finished_tasks_list.push(e.gid);
 						});
@@ -520,7 +521,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 						main_alert("alert-info", "已暂停", 1000);
 						ARIA2.refresh();
 					} else {
-						main_alert("alert-error", error.join("<br />"), 3000);
+						main_alert("alert-danger", error.join("\n"), 3000);
 					}
 				}
 			);
@@ -541,7 +542,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 						main_alert("alert-info", "已开始", 1000);
 						ARIA2.refresh();
 					} else {
-						main_alert("alert-error", error.join("<br />"), 3000);
+						main_alert("alert-danger", error.join("\n"), 3000);
 					}
 				}
 			);
@@ -562,7 +563,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 						main_alert("alert-info", "已删除", 1000);
 						ARIA2.refresh();
 					} else {
-						main_alert("alert-error", error.join("<br />"), 3000);
+						main_alert("alert-danger", error.join("\n"), 3000);
 					}
 				}
 			);
@@ -583,7 +584,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 						main_alert("alert-info", "已删除", 1000);
 						ARIA2.tell_stoped();
 					} else {
-						main_alert("alert-error", error.join("<br />"), 3000);
+						main_alert("alert-danger", error.join("\n"), 3000);
 					}
 				}
 			);
@@ -652,19 +653,57 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 			ARIA2.request("getGlobalOption", [],
 				function(result) {
 					if (!result.result)
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 
 					result = result.result;
 					$("#aria2-gsetting").empty().append(YAAW.tpl.aria2_global_setting(result));
+					ARIA2.sync_global_setting_form(result);
 				}
 			);
+		},
+
+		// The template only fills text inputs. Selects and checkboxes are applied here
+		// because aria2 reports values like "true"/"false" and Mustache sections would
+		// need per-option lambdas.
+		sync_global_setting_form: function(options) {
+			var form = $("#aria2-gs-form");
+			form.find("input[type=checkbox]").each(function() {
+				var name = this.getAttribute("name");
+				this.checked = options[name] == "true" || options[name] === true;
+			});
+			form.find("select").each(function() {
+				var name = this.getAttribute("name");
+				var current = options[name];
+				if (current === undefined)
+					return;
+				// A value the build does not know about would otherwise fall back silently.
+				if ($(this).find('option[value="' + current + '"]').length == 0)
+					$(this).append($("<option>").attr("value", current).text(current));
+				$(this).val(current);
+			});
+		},
+
+		// Settings dialog saves live values through changeGlobalOption, which only affects
+		// the running process. Mirror them into aria2.conf through the native bridge so the
+		// next launch keeps them too.
+		persist_global_option: function(options, done) {
+			var bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.desktop;
+			if (!bridge) {
+				if (done) done(true);
+				return;
+			}
+			bridge.postMessage({action: "saveAria2Options", options: options})
+				.then(function() { if (done) done(true); })
+				.catch(function(err) {
+					if (done) done(false, err);
+				});
 		},
 
 		init_add_task_option: function() {
 			ARIA2.request("getGlobalOption", [],
 				function(result) {
 					if (!result.result)
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 
 					result = result.result;
 					result["parameterized-uri"] = (result["parameterized-uri"] == "true" ? true : false)
@@ -676,10 +715,17 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 		change_global_option: function(options) {
 			ARIA2.request("changeGlobalOption", [options],
 				function(result) {
-					if (!result.result)
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
-					else
-						main_alert("alert-success", "已保存", 2000);
+					if (!result.result) {
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
+						return;
+					}
+					// Running process updated. Also write to aria2.conf so a restart keeps it.
+					ARIA2.persist_global_option(options, function(ok, err) {
+						if (ok)
+							main_alert("alert-success", "已保存，重启应用后依然生效", 2000);
+						else
+							main_alert("alert-warning", "已应用到当前会话，但写入配置文件失败：" + (err || "未知错误"), 6000);
+					});
 				}
 			);
 		},
@@ -688,7 +734,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 			ARIA2.request("getGlobalStat", [],
 				function(result) {
 					if (!result.result) {
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 					}
 
 					result = result.result;
@@ -702,6 +748,8 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 					}
 
 					$("#global-speed").empty().append(YAAW.tpl.global_speed(result));
+					$("#active-task-count").text(result.numActive).toggle(result.numActive > 0);
+					$("#other-task-count").text(Number(result.numWaiting) + Number(result.numStopped)).toggle(Number(result.numWaiting) + Number(result.numStopped) > 0);
 					var title = "";
 					if (result.downloadSpeed > 0) {
 						 title += "↓" + YAAW.tpl.view.format_size_0()(result.downloadSpeed) + "/s ";
@@ -719,7 +767,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 			ARIA2.request("getVersion", [],
 				function(result) {
 					if (!result.result) {
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 					}
 
 					$("#global-version").text("Aria2 "+result.result.version || "");
@@ -731,7 +779,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 			ARIA2.request("tellStatus", [gid],
 				function(result) {
 					if (!result.result) {
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 					}
 
 					result = result.result;
@@ -753,7 +801,7 @@ if (typeof ARIA2 == "undefined" || !ARIA2) var ARIA2 = (function() {
 			ARIA2.request("changeOption", [gid, options],
 				function(result) {
 					if (!result.result) {
-						main_alert("alert-error", "<strong>错误: </strong>RPC 通信错误.", 5000);
+						main_alert("alert-danger", "错误: RPC 通信错误.", 5000);
 					} else {
 						main_alert("alert-success", "选项更改成功!", 2000);
 					}

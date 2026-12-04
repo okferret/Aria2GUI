@@ -49,90 +49,102 @@ var YAAW = (function() {
 		},
 
 		event_init: function() {
-			$("#add-task-submit").live("click", function() {
+			// Track the input modality so focus rings only appear for keyboard navigation.
+			// Bootstrap restores focus to a dialog's trigger button on close, which the
+			// browser reports as :focus-visible and would otherwise leave a ring behind.
+			$(document).on("pointerdown", function() {
+				document.documentElement.classList.add("using-pointer");
+			});
+			$(document).on("keydown", function(e) {
+				if (e.key === "Tab" || e.key === "Enter" || e.key === " ") {
+					document.documentElement.classList.remove("using-pointer");
+				}
+			});
+
+			$(document).on("click", "#add-task-submit", function() {
 				YAAW.add_task.submit();return false;
 			});
 			$("#add-task-uri").submit(function() {
 				YAAW.add_task.submit();return false;
 			});
-			$("#saveSettings").live("click", function() {
+			$(document).on("click", "#saveSettings", function() {
 				YAAW.setting.submit();return false;
 			});
 			$("#setting-form").submit(function() {
 				YAAW.setting.submit();return false;
 			});
-			$("#add-task-clear").live("click", function() {
+			$(document).on("click", "#add-task-clear", function() {
 				YAAW.add_task.clean();
 			});
-			$("#btnRemove").live("click", function() {
+			$(document).on("click", "#btnRemove", function() {
 				YAAW.tasks.remove();YAAW.tasks.unSelectAll();
 			});
-			$("#btnPause").live("click", function() {
+			$(document).on("click", "#btnPause", function() {
 				YAAW.tasks.pause();YAAW.tasks.unSelectAll();
 			});
-			$("#btnUnPause").live("click", function() {
+			$(document).on("click", "#btnUnPause", function() {
 				YAAW.tasks.unpause();YAAW.tasks.unSelectAll();
 			});
-			$("#btnClearAlert").live("click", function() {
+			$(document).on("click", "#btnClearAlert", function() {
 				$('#main-alert').hide();
 			});
-			$("#btnSeleceActive").live("click", function() {
+			$(document).on("click", "#btnSeleceActive", function() {
 				YAAW.tasks.selectActive();
 			});
-			$("#btnSelectWaiting").live("click", function() {
+			$(document).on("click", "#btnSelectWaiting", function() {
 				YAAW.tasks.selectWaiting();
 			});
-			$("#btnSelectPaused").live("click", function() {
+			$(document).on("click", "#btnSelectPaused", function() {
 				YAAW.tasks.selectPaused();
 			});
-			$("#btnSelectStoped").live("click", function() {
+			$(document).on("click", "#btnSelectStoped", function() {
 				YAAW.tasks.selectStoped();
 			});
-			$("#btnStartAll").live("click", function() {
+			$(document).on("click", "#btnStartAll", function() {
 				ARIA2.unpause_all();
 			});
-			$("#btnPauseAll").live("click", function() {
+			$(document).on("click", "#btnPauseAll", function() {
 				ARIA2.pause_all();
 			});
-			$("#btnRemoveFinished").live("click", function() {
+			$(document).on("click", "#btnRemoveFinished", function() {
 				ARIA2.purge_download_result();
 			});
-			$("#closeAlert").live("click", function() {
+			$(document).on("click", "#closeAlert", function() {
 				$('#add-task-alert').hide();
 			});
-			$("#menuMoveTop").live("click", function() {
+			$(document).on("click", "#menuMoveTop", function() {
 				YAAW.contextmenu.movetop();
 			});
-			$("#menuMoveUp").live("click", function() {
+			$(document).on("click", "#menuMoveUp", function() {
 				YAAW.contextmenu.moveup();
 			});
-			$("#menuMoveDown").live("click", function() {
+			$(document).on("click", "#menuMoveDown", function() {
 				YAAW.contextmenu.movedown();
 			});
-			$("#menuMoveEnd").live("click", function() {
+			$(document).on("click", "#menuMoveEnd", function() {
 				YAAW.contextmenu.moveEnd();
 			});
-			$("#menuRestart").live("click", function() {
+			$(document).on("click", "#menuRestart", function() {
 				YAAW.contextmenu.restart();
 			});
-			$("#menuStart").live("click", function() {
+			$(document).on("click", "#menuStart", function() {
 				YAAW.contextmenu.unpause();
 			});
-			$("#menuPause").live("click", function() {
+			$(document).on("click", "#menuPause", function() {
 				YAAW.contextmenu.pause();
 			});
-			$("#menuRemove").live("click", function() {
+			$(document).on("click", "#menuRemove", function() {
 				YAAW.contextmenu.remove();
 			});
 
-			$("[rel=tooltip]").tooltip({"placement": "bottom"});
+			$("[rel=tooltip]").each(function () { bootstrap.Tooltip.getOrCreateInstance(this, {placement: "bottom"}); });
 
-			$(".task .select-box").live("click", function() {
+			$(document).on("click", ".task .select-box", function() {
 				YAAW.tasks.toggle($(this).parents(".task"));
 				YAAW.tasks.check_select();
 			});
 
-			$(".task .task-name > span").live("click", function() {
+			$(document).on("click", ".task .task-name > span", function() {
 				var task = $(this).parents(".task");
 				if (task.hasClass("info-open")) {
 					YAAW.tasks.info_close();
@@ -143,25 +155,25 @@ var YAAW = (function() {
 			});
 
 			$("#uri-more").click(function() {
-				$("#add-task-uri .input-append").toggle();
+				$("#add-task-uri .input-group").toggle();
 				$("#uri-textarea").toggle();
 				$("#uri-more .or-and").toggle();
 				$("#uri-input").val("");
 				$("#uri-textarea").val("");
-				$("#ati-out").parents(".control-group").val("").toggle();
+				$("#ati-out").val("").closest(".control-group").toggle();
 			});
 
-			$("#ib-files .ib-file-title, #ib-files .select-box").live("click", function() {
-				if ($(this).parent().find(".select-box:first").hasClass("icon-ok")) {
-					$(this).parent().find(".select-box").removeClass("icon-ok");
+			$(document).on("click", "#ib-files .ib-file-title, #ib-files .select-box", function() {
+				if ($(this).parent().find(".select-box:first").hasClass("bi-check-lg")) {
+					$(this).parent().find(".select-box").removeClass("bi-check-lg");
 				} else {
-					$(this).parent().find(".select-box").addClass("icon-ok");
+					$(this).parent().find(".select-box").addClass("bi-check-lg");
 				}
 			});
 
-			$("#ib-file-save").live("click", function() {
+			$(document).on("click", "#ib-file-save", function() {
 				var indexes = [];
-				$("#ib-files .select-box.icon-ok[data-index]").each(function(i, n) {
+				$("#ib-files .select-box.bi-check-lg[data-index]").each(function(i, n) {
 					indexes.push(n.getAttribute("data-index"));
 				});
 				if (indexes.length == 0) {
@@ -174,16 +186,16 @@ var YAAW = (function() {
 				};
 			});
 
-			$("#ib-options-a").live("click", function() {
+			$(document).on("click", "#ib-options-a", function() {
 				ARIA2.get_options($(".info-box").attr("data-gid"));
 			});
 
-			$("#ib-peers-a").live("click", function() {
+			$(document).on("click", "#ib-peers-a", function() {
 				ARIA2.get_peers($(".info-box").attr("data-gid"));
 			});
 
 			var active_task_allowed_options = ["max-download-limit", "max-upload-limit"];
-			$("#ib-options-save").live("click", function() {
+			$(document).on("click", "#ib-options-save", function() {
 				var options = {};
 				var gid = $(this).parents(".info-box").attr("data-gid")
 				var status = $("#task-gid-"+gid).attr("data-status");
@@ -204,14 +216,22 @@ var YAAW = (function() {
 			});
 
 			$("#refresh-btn").click(function() {
+				var button = $(this);
+				if (button.hasClass("is-refreshing")) return false;
+				button.addClass("is-refreshing");
 				YAAW.tasks.unSelectAll();
 				YAAW.tasks.info_close();
 				$("#main-alert").hide();
 				ARIA2.refresh();
+				window.setTimeout(function() {
+					button.removeClass("is-refreshing");
+				}, 600);
 				return false;
 			});
 
-			$("#setting-modal").on("show", function() {
+			// Bootstrap 5 renamed the event; the old "show" name never fired, so the
+			// global settings section stayed blank.
+			document.getElementById("setting-modal").addEventListener("show.bs.modal", function() {
 				ARIA2.get_global_option();
 			});
 
@@ -240,19 +260,9 @@ var YAAW = (function() {
 				}
 			} else {
 				$("#torrent-up-input").remove();
-				$("#torrent-up-btn").addClass("disabled").tooltip({title: "当前浏览器不支持 File API."});
+				new bootstrap.Tooltip($("#torrent-up-btn").addClass("disabled")[0], {title: "当前浏览器不支持 File API."});
 			}
 
-			if (window.applicationCache) {
-				var appcache = window.applicationCache;
-				$(document).ready(function() {
-					if (appcache.status == appcache.IDLE)
-						$("#offline-cached").text("cached");
-				});
-				appcache.addEventListener("cached", function(){
-					$("#offline-cached").text("cached");
-				});
-			}
 		},
 
 		tpl: {
@@ -291,7 +301,7 @@ var YAAW = (function() {
 						}
 
 						content += '<li>';
-						content += '<i class="select-box icon-ok"></i>';
+						content += '<i class="bi select-box bi-check-lg"></i>';
 						content += '<span class="ib-file-title">'+$('<div>').text(k).html()+'</span>';
 						content += render(f[k]);
 						content += '</li>';
@@ -393,6 +403,16 @@ var YAAW = (function() {
 						} else {
 							return size.toFixed(0)+" "+format_text[i];
 						}
+					};
+				},
+
+				// Speed limits must round-trip as bytes. format_size_0 renders 0 as "0 KiB",
+				// which aria2 rejects, so keep 0 literal and humanise everything else.
+				limit_value: function() {
+					return function(size) {
+						if (size === '' || size === undefined) return '';
+						if (String(size) === '0') return '0';
+						return YAAW.tpl.view.format_size_0()(size);
 					};
 				},
 
@@ -502,12 +522,12 @@ var YAAW = (function() {
 
 				status_icon: function() {
 					var status_icon_map = {
-						active: "icon-download-alt",
-						waiting: "icon-time",
-						paused: "icon-pause",
-						error: "icon-remove",
-						complete: "icon-ok",
-						removed: "icon-trash",
+						active: "bi-cloud-download",
+						waiting: "bi-clock",
+						paused: "bi-pause-fill",
+						error: "bi-x-lg",
+						complete: "bi-check-lg",
+						removed: "bi-trash",
 					};
 					return function(text) {
 						return status_icon_map[text] || "";
@@ -586,13 +606,13 @@ var YAAW = (function() {
 				var selected = $(".tasks-table .task.selected");
 				if (selected.length == 0) {
 					selected_tasks = false;
-					$("#select-btn .select-box").removeClass("icon-minus icon-ok");
+					$("#select-btn .select-box").removeClass("bi-dash bi-check-lg");
 				} else if (selected.length < $(".tasks-table .task").length) {
 					selected_tasks = true;
-					$("#select-btn .select-box").removeClass("icon-ok").addClass("icon-minus");
+					$("#select-btn .select-box").removeClass("bi-check-lg").addClass("bi-dash");
 				} else {
 					selected_tasks = true;
-					$("#select-btn .select-box").removeClass("icon-minus").addClass("icon-ok");
+					$("#select-btn .select-box").removeClass("bi-dash").addClass("bi-check-lg");
 				}
 
 				if (selected.length + $(".info-box").length == 0) {
@@ -611,15 +631,15 @@ var YAAW = (function() {
 			},
 
 			select: function(task) {
-				$(task).addClass("selected").find(".select-box").addClass("icon-ok");
+				$(task).addClass("selected").find(".select-box").addClass("bi-check-lg");
 			},
 
 			unSelect: function(task) {
-				$(task).removeClass("selected").find(".select-box").removeClass("icon-ok");
+				$(task).removeClass("selected").find(".select-box").removeClass("bi-check-lg");
 			},
 
 			toggle: function(task) {
-				$(task).toggleClass("selected").find(".select-box").toggleClass("icon-ok");
+				$(task).toggleClass("selected").find(".select-box").toggleClass("bi-check-lg");
 			},
 
 			unSelectAll: function(notupdate) {
@@ -746,7 +766,7 @@ var YAAW = (function() {
 
 		contextmenu: {
 			init: function() {
-				$(".task").live("contextmenu", function(ev) {
+				$(document).on("contextmenu", ".task", function(ev) {
 					var contextmenu_position_y = ev.clientY
 					var contextmenu_position_x = ev.clientX;
 					if ($(window).height() - ev.clientY < 200) {
@@ -772,13 +792,13 @@ var YAAW = (function() {
 						$(".task-restart").hide();
 						$(".task-start").show();
 					}
-					if (status != "waiting" || status != "active") {
+					if (status != "waiting" && status != "active") {
 						$(".task-pause").hide();
 					} else {
 						$(".task-pause").show();
 					}
 					return false;
-				}).live("mouseout", function(ev) {
+				}).on("mouseout", ".task", function(ev) {
 					// toElement is not available in Firefox, use relatedTarget instead.
 					var enteredElement = ev.toElement || ev.relatedTarget;
 					if ($.contains(this, enteredElement) ||
@@ -877,7 +897,7 @@ var YAAW = (function() {
 				}
 
 				var _this = this;
-				$('#setting-modal').on('hidden', function () {
+				$('#setting-modal').on('hidden.bs.modal', function () {
 					_this.update();
 				});
 
@@ -899,8 +919,10 @@ var YAAW = (function() {
 				}
 				$.Storage.set("refresh_interval", String(this.refresh_interval));
 				if (this.finish_notification == 1) {
-					if (!window.Notification) {
-						this.finish_notification == 0;
+					if (window.webkit?.messageHandlers?.desktop) {
+						window.webkit.messageHandlers.desktop.postMessage({action: "requestNotifications"}).catch(console.warn);
+					} else if (!window.Notification) {
+						this.finish_notification = 0;
 					} else {
 						window.Notification.requestPermission();
 					}
@@ -910,23 +932,24 @@ var YAAW = (function() {
 
 			update: function() {
 				$("#setting-form #rpc-path").val(this.jsonrpc_path);
-				$("#setting-form input:radio[name=refresh_interval][value="+this.refresh_interval+"]").attr("checked", true);
-				$("#setting-form input:radio[name=finish_notification][value="+this.finish_notification+"]").attr("checked", true);
+				$("#setting-form input:radio[name=refresh_interval][value="+this.refresh_interval+"]").prop("checked", true);
+				$("#setting-form input:radio[name=finish_notification][value="+this.finish_notification+"]").prop("checked", true);
+				var wrap = $(".rpc-path-wrap");
+				wrap.find(".dropdown-menu").remove();
+				wrap.find(".dropdown-toggle").prop("disabled", !this.jsonrpc_history.length);
 				if (this.jsonrpc_history.length) {
-					var content = '<ul class="dropdown-menu">';
-					$.each(this.jsonrpc_history, function(n, e) {
-						content += '<li><a href="javascript:;">'+e+'</a></li>';
+					var menu = $("<ul>", {class: "dropdown-menu"});
+					this.jsonrpc_history.forEach(function (endpoint) {
+						var item = $("<button>", {type: "button", class: "dropdown-item"}).text(endpoint);
+						item.on("click", function () { $("#rpc-path").val(endpoint); });
+						menu.append($("<li>").append(item));
 					});
-					content += '</ul>';
-					$(".rpc-path-wrap").append(content).on("click", "li>a", function() {
-						$("#setting-form #rpc-path").val($(this).text());
-					});
-					$(".rpc-path-wrap .dropdown-toggle").removeAttr("disabled").dropdown();
+					wrap.append(menu);
 				}
 			},
 
 			submit: function() {
-				_this = $("#setting-form");
+				var _this = $("#setting-form");
 				var _jsonrpc_path = _this.find("#rpc-path").val();
 				var _refresh_interval = Number(_this.find("input:radio[name=refresh_interval]:checked").val());
 				var _finish_notification = Number(_this.find("input:radio[name=finish_notification]:checked").val());
@@ -955,18 +978,28 @@ var YAAW = (function() {
 
 				// submit aria2 global setting
 				var options = {};
-				$("#aria2-gs-form input[name]").each(function(i, n) {
+				$("#aria2-gs-form").find("input[name], select[name]").each(function(i, n) {
 					var name = n.getAttribute("name");
-					var value = n.value;
-					if (name && value)
-						options[name] = value;
+					if (!name) return;
+					if (n.type == "checkbox") {
+						options[name] = n.checked ? "true" : "false";
+					} else if (n.type == "select-one") {
+						if (n.value) options[name] = n.value;
+					} else {
+						// Speed limits legitimately use "0"; only skip truly empty fields.
+						var value = n.value.trim();
+						if (value !== "") options[name] = value;
+					}
 				});
 				ARIA2.change_global_option(options);
-				$("#setting-modal").modal('hide');
+				bootstrap.Modal.getOrCreateInstance(document.getElementById("setting-modal")).hide();
 			},
 		},
 
-		notification: function(title, content) {
+		notification: function(title, content, gid) {
+			if (window.webkit?.messageHandlers?.desktop) {
+				return window.webkit.messageHandlers.desktop.postMessage({action: "notify", title: title, text: content, gid: gid || ""}).catch(console.warn);
+			}
 			if (!window.Notification) {
 				return false;
 			}

@@ -166,10 +166,26 @@
       // Internal method used for generic ajax requests
       _doRequest: function(data, options) {
         var _that = this;
+        var endpoint = options.url || this.endPoint;
+        var bridge = window.webkit?.messageHandlers?.desktop;
+        // Inside the app every http endpoint is proxied natively: the page is file://,
+        // so a direct XHR to a remote RPC server would be blocked by CORS.
+        if (bridge && /^https?:\/\/[^\/:]+(?::\d+)?\//.test(endpoint)) {
+          var payload = {action: 'rpc', endpoint: this._requestUrl(options.url).replace(/\?tm=\d+$/, ''), data: data};
+          var authority = this._requestAuth(options.url);
+          if (authority) payload.authorization = "Basic " + $.base64.encode(authority);
+          bridge.postMessage(payload).then(function (json) {
+            _that._requestSuccess(json, options.success, options.error);
+          }, function (error) {
+            if (options.error) options.error({error: error.message || String(error)});
+          });
+          return;
+        }
         $.ajax({
           type: 'POST',
           async: false !== options.async,
           dataType: 'json',
+          timeout: 10000,
           //contentType: 'application/json',
           url: this._requestUrl(options.url),
           data: data,
@@ -177,7 +193,7 @@
           processData: false,
           beforeSend: function (xhr) {
               var authority = _that._requestAuth(options.url);
-              if (authority) { 
+              if (authority) {
                   xhr.setRequestHeader("Authorization", "Basic "+$.base64.encode(authority));
               }
           },
@@ -250,7 +266,7 @@
         else {
           try {
             if(typeof(json) === 'string') {
-              json = eval ( '(' + json + ')' );
+              json = JSON.parse(json);
             }
 
             if (($.isArray(json) && json.length > 0 && json[0].jsonrpc !== '2.0') ||
